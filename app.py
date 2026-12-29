@@ -40,6 +40,8 @@ st.markdown("""<style>
 .st-key-grid [class*="st-key-kept_"] button {background:#F1F5F9}
 </style>""", unsafe_allow_html=True)
 
+from utils.theme import apply_theme
+apply_theme()
 state = st.session_state
 FIELDS = ["Date", "Description", "Category", "Debit", "Credit", "Balance"]
 MONEY = ["Debit", "Credit", "Balance"]

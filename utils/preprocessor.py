@@ -22,7 +22,7 @@ def deskew(gray):
 
 def clean(image):
     gray = cv2.cvtColor(np.array(image), cv2.COLOR_RGB2GRAY)
-    width = min(max(gray.shape[1], 1500), 2500)
+    width = min(max(gray.shape[1], 1600), 2500)
     if width != gray.shape[1]:
         height = round(gray.shape[0] * width / gray.shape[1])
         gray = cv2.resize(gray, (width, height), interpolation=cv2.INTER_CUBIC)
