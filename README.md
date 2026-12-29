@@ -1,44 +1,113 @@
-# Scanned Bank Statement Reader
+# 🏦 Automated Bank Statement Reader & Audit Portal
 
-## Setup on Windows (PowerShell)
-1. Install Python 3.12: `winget install Python.Python.3.12`
-2. Install Tesseract OCR: `winget install UB-Mannheim.TesseractOCR`
-   (keep the default folder `C:\Program Files\Tesseract-OCR`)
-3. Close and reopen PowerShell, unzip the project, then:
+A web app that reads bank statements (PDF or image), turns them into a table of transactions, finds suspicious values, and exports an audited Excel file.
 
+**Live app:** [INSERT LIVE STREAMLIT APP LINK]
+
+> ⚠️ This is a prototype. Use only fictional or sample statements.
+
+## What it does
+You upload a statement. The app extracts each transaction, puts it in a category, checks it for mistakes and suggests corrections. A signed-in employee decides what to accept.
+
+## Why it was built
+- Typing statements by hand is slow and causes mistakes.
+- Scanned statements cannot be searched or totalled.
+- Wrong balances are easy to miss.
+- Changes to financial data should show who made them and when.
+
+## How it works
+```
+Upload → Read PDF text / clean the image → OCR → Build table
+       → Validate → Review in the grid → Save (SQLite) → Export to Excel
+```
+1. Digital PDFs are read directly. Scanned pages and photos are cleaned with OpenCV and read with OCR.
+2. Word positions decide which column each value belongs to.
+3. Each row is checked. The main rule is `Previous Balance + Money In − Money Out = Balance`.
+4. Problem cells are highlighted, and the employee resolves them one by one.
+5. Every action is saved to the audit history.
+
+## Features
+- Upload PDF, JPG, JPEG, PNG, WEBP, TIFF or BMP
+- Image straightening, shadow removal and contrast enhancement
+- Local OCR, with optional Gemini vision AI
+- Checks for dates, descriptions, categories, amounts, balances and duplicates
+- In-cell **Approve / Delete / Don't Approve**, and controlled re-editing
+- Side-by-side view of the original statement
+- Pagination and filters
+- Employee sign-in and audit history
+- Saved work survives a page refresh
+- Excel export with the data and audit history
+
+## Tech stack
+| Tool | Used for |
+|---|---|
+| Python, Streamlit | App logic and web screen |
+| PyMuPDF, Pillow | Reading PDFs and images |
+| OpenCV, NumPy | Image cleaning |
+| EasyOCR, Gemini (optional) | Text recognition |
+| Pandas | Transaction tables |
+| SQLite | Saving sessions, edits and audit history |
+| OpenPyXL | Excel export |
+
+## Run it on your computer (Windows)
+
+### 1. Install once
+Open PowerShell and run:
 ```powershell
-cd "$HOME\Downloads\scanned-bank-statement-reader"
+winget install Python.Python.3.12
+winget install Git.Git
+winget install UB-Mannheim.TesseractOCR
+```
+Close and reopen PowerShell.
+
+### 2. Clone the project
+```powershell
+git clone https://github.com/ramukathi/[REPOSITORY-NAME].git
+cd [REPOSITORY-NAME]
+```
+
+### 3. Create a virtual environment and install libraries
+```powershell
 py -3.12 -m venv .venv
 .\.venv\Scripts\python.exe -m pip install -r requirements.txt
+```
+This download is large and can take several minutes.
+
+### 4. Start the app
+```powershell
 .\.venv\Scripts\python.exe -m streamlit run app.py
 ```
-The browser opens at http://localhost:8501. Press Ctrl+C to stop.
+Open http://localhost:8501. Press `Ctrl + C` to stop.
 
-## What each file does
-| File | Job |
-|---|---|
-| app.py | The screen: upload, dashboard, editable table, download |
-| utils/extractor.py | Reads PDFs/images (OCR if scanned) and builds rows |
-| utils/categorizer.py | Picks a category using keywords |
-| utils/validator.py | Finds suspicious values |
-| utils/exporter.py | Creates the coloured Excel file |
-| make_samples.py | Recreates the fictional statements |
-| requirements.txt | List of libraries |
-| exports/ | A place to keep your downloaded Excel files |
+On macOS or Linux, use `python3 -m venv .venv`, `.venv/bin/python` in place of the Windows path, and install Git and Tesseract with your package manager.
 
-## Test each feature (demo script)
-1. Upload `statement1_northstar.pdf`: 16 transactions, 2 pages, two-line descriptions joined.
-2. See red rows: invalid date, balance mismatch, `1,2OO.00` (letter O), both debit and credit.
-3. Change `31/02/2026` to `04/10/2026`: that row turns green at once.
-4. Change `1,2OO.00` to `1275.00`: the number error clears.
-5. Upload `statement2_bluepeak_scanned.pdf` (tests OCR and a different layout).
-   The first row is yellow until you type `40000` as the opening balance.
-6. Upload `statement2_page1.png` to test image upload.
-7. Change a description to "Pizza order": the category becomes Food.
-8. Download Excel: check the Corrected and Original extracted sheets.
+### 5. Optional: Gemini key
+Enter a key in the app, or set it before starting:
+```powershell
+$env:GEMINI_API_KEY="your-key"
+```
+Page images are then sent to Google. Never commit your key to GitHub.
 
-A wrong balance can also flag the row after it, because that row is checked against it.
+## Try it
+1. Sign in with a test ID such as `EMP101` and any name.
+2. Upload a file from `sample_statements/`.
+3. Click a highlighted cell and choose an action.
+4. Refresh the page to see that your work is saved.
+5. Export the Excel file and open the audit history sheet.
 
-## Limits
-Needs a table with Date, Description, Debit/Withdrawals, Credit/Deposits and Balance headings.
-Works best on straight, clear scans. Always compare the rows with the original statement.
+The first scanned file takes longer because EasyOCR downloads its models.
+
+## Limitations
+- Handwriting, blurry photos and unusual layouts may be read incorrectly. Always compare with the original.
+- Sign-in checks the format only. It is not real authentication.
+- The audit history is not tamper-proof.
+- Very large statements have not been load-tested.
+- Cloud hosting may lose locally saved data after a restart.
+
+## Future improvements
+Secure login, a hosted database, automated tests, better handwriting recognition and more bank layouts.
+
+## Author
+**Ramu Kathi** · [github.com/ramukathi](https://github.com/ramukathi)
+
+Built with the help of an AI assistant.
